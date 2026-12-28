@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="noite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Monolito</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<section class="painel" id="entrada" aria-label="Peças do prompt">
+  <header>
+    <h1 aria-label="Monolito"></h1>
+    <span id="versao"></span>
+    <button id="atualizar" class="texto" hidden>Atualizar</button>
+    <button id="abrir-historico" class="texto">Histórico</button>
+  </header>
+  <div class="rolagem">
+    <label class="rotulo-ideia" for="ideia">Qual é a ideia?</label>
+    <textarea id="ideia" rows="3" placeholder="Escreva do seu jeito. A IA separa em peças."></textarea>
+    <button id="separar" class="contorno">Separar em peças</button>
+    <div class="dupla">
+      <button id="limpar" class="contorno">Limpar tudo</button>
+      <button id="arquivar" class="contorno">Salvar no histórico</button>
+    </div>
+    <ol id="pecas"></ol>
+  </div>
+</section>
+
+<main id="palco">
+  <p id="palavra" aria-hidden="true"></p>
+  <canvas id="cena" aria-label="Escultura 3D: cada peça é uma parte do prompt. Arraste para girar."></canvas>
+  <div id="barra">
+    <p id="contagem" role="status"></p>
+    <div>
+      <button id="sortear" class="texto">Sortear visual</button>
+      <button id="abrir-atelie" class="texto" aria-expanded="false" aria-controls="atelie">Ateliê</button>
+    </div>
+  </div>
+  <aside id="atelie" hidden aria-label="Ateliê: personalizar o visual">
+    <h2>Ateliê</h2>
+    <fieldset><legend>Coleção</legend><div class="opcoes" data-visual="kit"></div></fieldset>
+    <fieldset><legend>Acabamento</legend><div class="opcoes" data-visual="acabamento"></div></fieldset>
+    <fieldset><legend>Fundo</legend><div class="opcoes" data-visual="tema"></div></fieldset>
+    <fieldset><legend>Letra do prompt</legend><div class="opcoes" data-visual="letra"></div></fieldset>
+    <div id="ajustes"></div>
+  </aside>
+</main>
+
+<section class="painel" id="saida" aria-label="Prompt pronto">
+  <div class="config">
+    <label>Destino<select id="destino"></select></label>
+    <label>Idioma<select id="idioma"><option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option></select></label>
+    <label>Tamanho<select id="tamanho"><option value="curto">Curto</option><option value="medio">Médio</option><option value="longo">Longo</option></select></label>
+  </div>
+  <fieldset class="tecnicas"><legend>Técnicas</legend><div id="tecnicas"></div></fieldset>
+  <fieldset class="motores"><legend>Quem escreve</legend><div class="opcoes" id="motor"></div></fieldset>
+  <fieldset><legend id="dica-esforco"></legend><div class="opcoes" id="esforco"></div></fieldset>
+  <button id="forjar">Forjar prompt</button>
+  <p id="aviso" role="status"></p>
+  <div id="abas" role="group" aria-label="Versões"></div>
+  <textarea id="resultado" aria-label="Texto do prompt" spellcheck="false" placeholder="O prompt aparece aqui enquanto você preenche as peças."></textarea>
+  <footer>
+    <button id="copiar" class="cheio">Copiar</button>
+    <button id="salvar" class="contorno">Salvar .txt</button>
+    <button id="abrir" class="contorno">Copiar e abrir</button>
+  </footer>
+</section>
+
+<dialog id="historico" aria-labelledby="titulo-historico">
+  <header><h2 id="titulo-historico">Histórico</h2><button id="fechar-historico" class="texto">Fechar</button></header>
+  <ul id="lista"></ul>
+</dialog>
+<dialog id="atualizacao" aria-labelledby="titulo-atualizacao">
+  <p>Versão nova do Monolito</p>
+  <h2 id="titulo-atualizacao"></h2>
+  <h3 class="f-contexto">Novidades</h3>
+  <ul id="novidades"></ul>
+  <h3 class="f-limites">Erros corrigidos</h3>
+  <ul id="correcoes"></ul>
+  <p id="estado-atualizacao" role="status"></p>
+  <footer>
+    <button id="depois" class="contorno" autofocus>Deixar para depois</button>
+    <button id="instalar" class="cheio">Instalar agora</button>
+  </footer>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

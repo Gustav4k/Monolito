@@ -1,0 +1,13 @@
+[
+  {
+    "versao": "1.0.8",
+    "novidades": [
+      "O Monolito avisa quando sai uma versão nova e mostra o que mudou.",
+      "Você escolhe entre instalar na hora ou deixar para depois.",
+      "O código e as versões agora ficam no GitHub."
+    ],
+    "correcoes": [
+      "Ctrl+Enter não forja mais o prompt com o histórico aberto por cima."
+    ]
+  }
+]
