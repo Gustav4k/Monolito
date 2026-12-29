@@ -145,6 +145,9 @@ dialog[open],dialog[open]::backdrop{opacity:1;transform:none}
 @starting-style{dialog[open]{opacity:0;transform:translateY(24px)}dialog[open]::backdrop{opacity:0}}
 dialog header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 #lista{list-style:none;padding:0}
+#apagar{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--linha);padding-top:14px}
+#apagar p{color:var(--meio);font-size:12px}
+#apagar button{flex:none}
 #lista li{border-top:1px solid var(--linha);display:flex;gap:16px;align-items:center}
 #lista li{overflow:hidden}
 #lista .item b{transition:translate .3s cubic-bezier(.2,.8,.2,1)}

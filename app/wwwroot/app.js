@@ -327,6 +327,8 @@ function limpar() {
   $('#ideia').focus();
 }
 function pintarHistorico() {
+  $('#apagar').hidden = !historico.length;
+  $('#apagar-tudo').textContent = 'Apagar tudo';
   $('#lista').replaceChildren(...(historico.length ? historico.map(h => el('li', {},
     el('button', { className: 'item', onclick: () => { const { quando, ...resto } = structuredClone(h); Object.assign(s, resto); $('#historico').close(); pintarTudo(); } },
       el('b', { textContent: h.campos.objetivo || h.ideia || Object.values(h.campos).find(Boolean) || 'Sem título' }),
@@ -401,6 +403,13 @@ $('#sortear').onclick = e => {
 };
 $('#abrir-historico').onclick = () => { pintarHistorico(); $('#historico').showModal(); surgir($('#lista').children, 14, 35, 80); };
 $('#fechar-historico').onclick = () => $('#historico').close();
+$('#apagar-tudo').onclick = e => {
+  // Não tem desfazer, então o primeiro clique só pede confirmação.
+  const confirmar = `Confirmar: apagar ${historico.length} ${historico.length === 1 ? 'item' : 'itens'}`;
+  if (e.target.textContent !== confirmar) { e.target.textContent = confirmar; return; }
+  historico = []; localStorage.setItem('historico', '[]');
+  pintarHistorico(); $('#fechar-historico').focus();
+};
 $('#atualizar').onclick = abrirAtualizacao;
 $('#depois').onclick = () => $('#atualizacao').close();
 $('#atualizacao').oncancel = e => { if ($('#instalar').disabled) e.preventDefault(); };
