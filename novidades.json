@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.0.10",
+    "data": "2026-12-29",
+    "novidades": [
+      "Botão Procurar atualizações, embaixo do nome do app.",
+      "O Monolito procura versão nova a cada 1 minuto, em vez de 30."
+    ],
+    "correcoes": []
+  },
+  {
     "versao": "1.0.9",
     "data": "2026-12-29",
     "novidades": [

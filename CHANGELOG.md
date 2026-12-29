@@ -2,6 +2,13 @@
 
 Gerado por `publicar.mjs` a partir de `novidades.json`. As versões anteriores à 1.0.8 não foram publicadas no GitHub.
 
+## 1.0.10 (29/12/2026)
+
+### Novidades
+
+- Botão Procurar atualizações, embaixo do nome do app.
+- O Monolito procura versão nova a cada 1 minuto, em vez de 30.
+
 ## 1.0.9 (29/12/2026)
 
 ### Novidades
