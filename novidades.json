@@ -1,6 +1,16 @@
 [
   {
+    "versao": "1.0.9",
+    "data": "2026-12-29",
+    "novidades": [
+      "O histórico ganhou o botão Apagar tudo, com confirmação.",
+      "O GitHub agora explica onde ficam os seus textos e o que é enviado ao Codex e ao Claude Code."
+    ],
+    "correcoes": []
+  },
+  {
     "versao": "1.0.8",
+    "data": "2026-12-28",
     "novidades": [
       "O Monolito avisa quando sai uma versão nova e mostra o que mudou.",
       "Você escolhe entre instalar na hora ou deixar para depois.",
@@ -8,6 +18,53 @@
     ],
     "correcoes": [
       "Ctrl+Enter não forja mais o prompt com o histórico aberto por cima."
+    ]
+  },
+  {
+    "versao": "1.0.7",
+    "data": "2026-12-23",
+    "novidades": [
+      "O botão de salvar gera um arquivo .txt."
+    ],
+    "correcoes": [
+      "Os prompts saem em texto limpo, sem asteriscos, colchetes nem etiquetas.",
+      "O aviso de limite de uso da IA ficou legível."
+    ]
+  },
+  {
+    "versao": "1.0.6",
+    "data": "2026-12-23",
+    "novidades": [],
+    "correcoes": [
+      "O acabamento escolhido no Ateliê também vale para as peças vazias."
+    ]
+  },
+  {
+    "versao": "1.0.5",
+    "data": "2026-12-23",
+    "novidades": [
+      "Botão Limpar tudo, com Desfazer.",
+      "Botão Salvar no histórico, mesmo sem forjar o prompt."
+    ],
+    "correcoes": []
+  },
+  {
+    "versao": "1.0.4",
+    "data": "2026-12-23",
+    "novidades": [
+      "O número da versão aparece ao lado do nome."
+    ],
+    "correcoes": []
+  },
+  {
+    "versao": "1.0.3",
+    "data": "2026-12-23",
+    "novidades": [
+      "Controle de esforço: baixo, médio e alto.",
+      "O Duelo ficou mais rápido: a fusão só encaixa as melhorias, em vez de reescrever tudo."
+    ],
+    "correcoes": [
+      "O aviso de login vencido explica como entrar de novo."
     ]
   }
 ]
