@@ -25,7 +25,7 @@ class Janela : Form
     const string Origem = "https://monolito.local/";
     readonly WebView2 web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black };
     readonly ConcurrentDictionary<int, CancellationTokenSource> pedidos = new();
-    readonly System.Windows.Forms.Timer relogio = new() { Interval = 30 * 60 * 1000 };
+    readonly System.Windows.Forms.Timer relogio = new() { Interval = 60 * 1000 };
     public bool Reabrir { get; private set; }
 
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
@@ -50,7 +50,7 @@ class Janela : Form
                 Close();
             }
         };
-        relogio.Tick += (_, _) => ProcurarVersao();
+        relogio.Tick += (_, _) => ProcurarVersao(false);
         FormClosing += (_, _) => { foreach (var p in pedidos.Values) p.Cancel(); };
     }
 
@@ -87,9 +87,18 @@ class Janela : Form
 
     void Responder(object o) { if (!IsDisposed) web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(o)); }
 
-    async void ProcurarVersao()
+    async void ProcurarVersao(bool manual)
     {
-        if (await Atualizador.Procurar() is { } nova) Responder(new { tipo = "atualizacao", versao = nova.GetProperty("versao"), historico = nova.GetProperty("historico") });
+        try
+        {
+            if (await Atualizador.Procurar() is { } nova) Responder(new { tipo = "atualizacao", manual, versao = nova.GetProperty("versao"), historico = nova.GetProperty("historico") });
+            else if (manual) Responder(new { tipo = "sem-atualizacao", falhou = false });
+        }
+        // Na checagem automática, sem internet o app segue normal e tenta de novo no próximo minuto.
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            if (manual) Responder(new { tipo = "sem-atualizacao", falhou = true });
+        }
     }
 
     async void Receber(JsonElement m)
@@ -98,18 +107,20 @@ class Janela : Form
         {
             case "motores":
                 Responder(new { tipo = "motores", claude = Achar("claude") != null, codex = Achar("codex") != null, versao = Atualizador.Atual.ToString() });
-                ProcurarVersao();
+                ProcurarVersao(false);
                 relogio.Start();
                 await Atualizador.Limpar();
                 break;
+            case "procurar": ProcurarVersao(true); break;
             case "instalar":
+                relogio.Stop();
                 try
                 {
                     await Atualizador.Instalar(pct => Responder(new { tipo = "baixando", pct }));
                     Reabrir = true;
                     Close();
                 }
-                catch (Exception e) { Responder(new { tipo = "falha-atualizacao", texto = Atualizador.Explicar(e) }); }
+                catch (Exception e) { relogio.Start(); Responder(new { tipo = "falha-atualizacao", texto = Atualizador.Explicar(e) }); }
                 break;
             case "tema": BarraEscura(m.GetProperty("escuro").GetBoolean()); break;
             case "cancelar": if (pedidos.TryGetValue(m.GetProperty("id").GetInt32(), out var p)) p.Cancel(); break;

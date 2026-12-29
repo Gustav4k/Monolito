@@ -13,25 +13,21 @@ static class Atualizador
     static Version? versao;
     static string sha256 = "";
 
-    /// <summary>Devolve os dados da versão nova, ou null se não houver ou se o GitHub não responder.</summary>
+    /// <summary>Devolve os dados da versão nova, ou null se esta já for a mais recente.</summary>
     public static async Task<JsonElement?> Procurar()
     {
-        try
-        {
-            using var d = JsonDocument.Parse(await http.GetStringAsync(Releases + "latest/download/atualizacao.json"));
-            var r = d.RootElement;
-            if (!Version.TryParse(r.GetProperty("versao").GetString(), out var v) || v <= Atual) return null;
-            (versao, sha256) = (v, r.GetProperty("sha256").GetString() ?? "");
-            return r.Clone();
-        }
-        // Sem internet ou sem release: o app segue normal e tenta de novo na próxima verificação.
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or KeyNotFoundException or InvalidOperationException) { return null; }
+        using var d = JsonDocument.Parse(await http.GetStringAsync(Releases + "latest/download/atualizacao.json"));
+        var r = d.RootElement;
+        if (!Version.TryParse(r.GetProperty("versao").GetString(), out var v) || v <= Atual) return null;
+        (versao, sha256) = (v, r.GetProperty("sha256").GetString() ?? "");
+        return r.Clone();
     }
 
     /// <summary>Baixa, confere e coloca a versão nova no lugar desta. Se algo falhar, o .exe atual continua valendo.</summary>
     public static async Task Instalar(Action<int> progresso)
     {
         if (versao == null) throw new InvalidOperationException("Nenhuma versão nova encontrada.");
+        var esperado = sha256;
         try
         {
             using (var r = await http.GetAsync($"{Releases}download/v{versao}/Monolito.exe", HttpCompletionOption.ResponseHeadersRead))
@@ -53,7 +49,7 @@ static class Atualizador
                 }
             }
             await using (var f = File.OpenRead(novo))
-                if (!Convert.ToHexString(await SHA256.HashDataAsync(f)).Equals(sha256, StringComparison.OrdinalIgnoreCase))
+                if (!Convert.ToHexString(await SHA256.HashDataAsync(f)).Equals(esperado, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("O arquivo baixado chegou incompleto ou alterado.");
             // O Windows não deixa apagar um .exe aberto, mas deixa renomear.
             File.Move(exe, antigo, true);

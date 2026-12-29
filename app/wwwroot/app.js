@@ -52,6 +52,7 @@ let proximo = 1;
 ponte?.addEventListener('message', ({ data: m }) => {
   if (m.tipo === 'motores') { motores = m; pintarMotores(); letras($('#versao'), `v${m.versao}`); }
   if (m.tipo === 'atualizacao') oferecer(m);
+  if (m.tipo === 'sem-atualizacao') semVersaoNova(m.falhou);
   if (m.tipo === 'baixando') { $('#instalar').textContent = `Baixando ${m.pct}%`; $('#instalar').style.setProperty('--baixado', m.pct + '%'); }
   if (m.tipo === 'falha-atualizacao') instalando(false, `Não deu para instalar: ${m.texto} Nada mudou no seu Monolito.`);
   if (m.tipo === 'resposta') { const p = esperas.get(m.id); esperas.delete(m.id); m.ok ? p?.resolve(m) : p?.reject(new Error(explicar(m.texto))); }
@@ -344,17 +345,27 @@ function pintarHistorico() {
 
 // ---------- Atualização ----------
 let oferecida = '';
-function oferecer({ versao, historico }) {
-  if (versao === oferecida) return;
+function rotuloAtualizar(texto, travado = false) {
+  const b = $('#atualizar');
+  b.textContent = texto; b.disabled = travado;
+  animar(b, [{ opacity: 0, transform: 'translateX(-8px)' }, {}]);
+}
+function semVersaoNova(falhou) {
+  if (oferecida) return rotuloAtualizar(`Atualizar para ${oferecida}`);
+  rotuloAtualizar(falhou ? 'Sem resposta do GitHub' : 'Você já tem a mais recente');
+  setTimeout(() => { if (!oferecida && !$('#atualizar').disabled) rotuloAtualizar('Procurar atualizações'); }, 5000);
+}
+function oferecer({ versao, historico, manual }) {
+  if (versao === oferecida) { if (manual) { rotuloAtualizar(`Atualizar para ${versao}`); abrirAtualizacao(); } return; }
   oferecida = versao;
   const itens = (id, textos, vazio) => $(id).replaceChildren(...(textos.length ? textos : [vazio]).map(t => el('li', { textContent: t })));
   const { novidades, correcoes } = mudancasDesde(historico, motores.versao);
   $('#titulo-atualizacao').textContent = versao;
   itens('#novidades', novidades, 'Nenhuma novidade nesta versão.');
   itens('#correcoes', correcoes, 'Nenhum erro corrigido nesta versão.');
-  $('#atualizar').hidden = false;
-  animar($('#atualizar'), [{ opacity: 0, transform: 'translateY(-10px)' }, {}]);
-  if (!ocupado) abrirAtualizacao();
+  $('#atualizar').className = 'texto nova';
+  rotuloAtualizar(`Atualizar para ${versao}`);
+  if (!ocupado || manual) abrirAtualizacao();
 }
 function abrirAtualizacao() {
   $('#atualizacao').showModal();
@@ -410,7 +421,11 @@ $('#apagar-tudo').onclick = e => {
   historico = []; localStorage.setItem('historico', '[]');
   pintarHistorico(); $('#fechar-historico').focus();
 };
-$('#atualizar').onclick = abrirAtualizacao;
+$('#atualizar').onclick = () => {
+  if (oferecida) return abrirAtualizacao();
+  rotuloAtualizar('Procurando…', true);
+  ponte.postMessage({ tipo: 'procurar' });
+};
 $('#depois').onclick = () => $('#atualizacao').close();
 $('#atualizacao').oncancel = e => { if ($('#instalar').disabled) e.preventDefault(); };
 $('#instalar').onclick = () => {

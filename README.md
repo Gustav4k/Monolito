@@ -37,7 +37,7 @@ O Monolito usa a sua própria conta neles e não pede chave de API. Sem nenhum d
 | Separar em peças | A ideia e o que já está nas peças | A IA escolhida |
 | Forjar prompt | As peças e as técnicas marcadas | A IA escolhida |
 | Duelo | As peças e, na fusão, as duas versões escritas | Codex (OpenAI) e Claude Code (Anthropic) |
-| Abrir o app | Um pedido para saber se há versão nova, repetido a cada 30 minutos, sem nenhum texto seu | GitHub |
+| Abrir o app | Um pedido para saber se há versão nova, repetido a cada minuto com o app aberto, sem nenhum texto seu | GitHub |
 
 Se o Claude Code falhar ou demorar e o Codex estiver instalado, o Codex recebe o mesmo pedido, mesmo que você tenha escolhido só o Claude. O tratamento dos textos em cada IA segue os termos da sua conta nela.
 
