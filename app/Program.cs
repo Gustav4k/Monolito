@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -26,14 +27,22 @@ class Janela : Form
     readonly WebView2 web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black };
     readonly ConcurrentDictionary<int, CancellationTokenSource> pedidos = new();
     readonly System.Windows.Forms.Timer relogio = new() { Interval = 60 * 1000 };
+    bool procurar = true;
     public bool Reabrir { get; private set; }
+    static bool ingles = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "pt";
+    public static string Tr(string pt, string en) => ingles ? en : pt;
 
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr depois, int x, int y, int w, int a, uint opcoes);
+    [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+    [DllImport("user32.dll")] static extern int GetSystemMetricsForDpi(int i, uint dpi);
 
     public Janela()
     {
         Text = "Monolito";
-        BackColor = Color.Black;
+        BackColor = Color.FromArgb(11, 11, 11);
+        Padding = new Padding(0, BordaDeCima, 0, 0);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(1440, 860);
         MinimumSize = new Size(980, 640);
@@ -46,7 +55,7 @@ class Janela : Form
             try { await Iniciar(); }
             catch (Exception e)
             {
-                MessageBox.Show("Não foi possível abrir a interface. O Monolito usa o Microsoft Edge WebView2, que já vem no Windows 11.\n\n" + e.Message, "Monolito");
+                MessageBox.Show(Tr("Não foi possível abrir a interface. O Monolito usa o Microsoft Edge WebView2, que já vem no Windows 11.", "Couldn't open the interface. Monolito uses Microsoft Edge WebView2, which comes with Windows 11.") + "\n\n" + e.Message, "Monolito");
                 Close();
             }
         };
@@ -54,7 +63,41 @@ class Janela : Form
         FormClosing += (_, _) => { foreach (var p in pedidos.Values) p.Cancel(); };
     }
 
-    void BarraEscura(bool sim) { int v = sim ? 1 : 0; DwmSetWindowAttribute(Handle, 20, ref v, 4); }
+    void BarraEscura(bool sim)
+    {
+        int v = sim ? 1 : 0; DwmSetWindowAttribute(Handle, 20, ref v, 4);
+        BackColor = sim ? Color.FromArgb(11, 11, 11) : Color.FromArgb(245, 245, 245);
+    }
+
+    // A barra de título é desenhada na página. O Windows continua dono das bordas, da sombra e do encaixe nos cantos.
+    const int BordaDeCima = 4;
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        SetWindowPos(Handle, 0, 0, 0, 0, 0, 0x37); // recalcula a moldura sem mover nem redimensionar
+    }
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == 0x83 && m.WParam != 0) // WM_NCCALCSIZE
+        {
+            var topo = Marshal.ReadInt32(m.LParam, 4);
+            base.WndProc(ref m);
+            // Maximizada, a janela passa da tela pela espessura da moldura.
+            var dpi = (uint)DeviceDpi;
+            Marshal.WriteInt32(m.LParam, 4, topo + (IsZoomed(Handle) ? GetSystemMetricsForDpi(33, dpi) + GetSystemMetricsForDpi(92, dpi) : 0));
+            return;
+        }
+        base.WndProc(ref m);
+        // WM_NCHITTEST: a faixa acima da página redimensiona por cima.
+        if (m.Msg == 0x84 && m.Result == 1 && !IsZoomed(Handle) && (short)(m.LParam >> 16) < Top + BordaDeCima * 2) m.Result = 12;
+    }
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        var maximizada = WindowState == FormWindowState.Maximized;
+        Padding = new Padding(0, maximizada ? 0 : BordaDeCima, 0, 0);
+        if (web.CoreWebView2 != null) Responder(new { tipo = "janela", maximizada });
+    }
 
     async Task Iniciar()
     {
@@ -65,6 +108,7 @@ class Janela : Form
         c.Settings.IsStatusBarEnabled = false;
         c.Settings.IsZoomControlEnabled = false;
         c.Settings.AreDevToolsEnabled = false;
+        c.Settings.IsNonClientRegionSupportEnabled = true;
         c.AddWebResourceRequestedFilter(Origem + "*", CoreWebView2WebResourceContext.All);
         c.WebResourceRequested += (_, e) =>
         {
@@ -107,9 +151,24 @@ class Janela : Form
         {
             case "motores":
                 Responder(new { tipo = "motores", claude = Achar("claude") != null, codex = Achar("codex") != null, versao = Atualizador.Atual.ToString() });
-                ProcurarVersao(false);
-                relogio.Start();
+                Responder(new { tipo = "janela", maximizada = WindowState == FormWindowState.Maximized });
                 await Atualizador.Limpar();
+                break;
+            case "ajustes":
+                ingles = m.GetProperty("ingles").GetBoolean();
+                web.ZoomFactor = Math.Clamp(m.GetProperty("zoom").GetDouble(), 0.5, 2);
+                TopMost = m.GetProperty("topo").GetBoolean();
+                procurar = m.GetProperty("atualizar").GetBoolean();
+                if (procurar) ProcurarVersao(false);
+                relogio.Enabled = procurar;
+                break;
+            case "janela":
+                switch (m.GetProperty("acao").GetString())
+                {
+                    case "minimizar": WindowState = FormWindowState.Minimized; break;
+                    case "maximizar": WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
+                    case "fechar": Close(); break;
+                }
                 break;
             case "procurar": ProcurarVersao(true); break;
             case "instalar":
@@ -120,7 +179,7 @@ class Janela : Form
                     Reabrir = true;
                     Close();
                 }
-                catch (Exception e) { relogio.Start(); Responder(new { tipo = "falha-atualizacao", texto = Atualizador.Explicar(e) }); }
+                catch (Exception e) { relogio.Enabled = procurar; Responder(new { tipo = "falha-atualizacao", texto = Atualizador.Explicar(e) }); }
                 break;
             case "tema": BarraEscura(m.GetProperty("escuro").GetBoolean()); break;
             case "cancelar": if (pedidos.TryGetValue(m.GetProperty("id").GetInt32(), out var p)) p.Cancel(); break;
@@ -136,7 +195,7 @@ class Janela : Form
                         var (texto, modelo) = await Gerar(m.GetProperty("motor").GetString()!, m.GetProperty("texto").GetString()!, esforco, cts.Token);
                         Responder(new { tipo = "resposta", id, ok = true, texto, modelo });
                     }
-                    catch (OperationCanceledException) { Responder(new { tipo = "resposta", id, ok = false, texto = $"Sem resposta em {limite} segundos." }); }
+                    catch (OperationCanceledException) { Responder(new { tipo = "resposta", id, ok = false, texto = Tr($"Sem resposta em {limite} segundos.", $"No answer in {limite} seconds.") }); }
                     catch (Exception e) { Responder(new { tipo = "resposta", id, ok = false, texto = e.Message }); }
                     finally { pedidos.TryRemove(id, out _); }
                 }
@@ -166,10 +225,10 @@ class Janela : Form
             if (tipo == "assistant" && r.GetProperty("message").TryGetProperty("model", out var mo)) modelo = mo.GetString() ?? "";
             if (tipo != "result") continue;
             var texto = r.TryGetProperty("result", out var re) ? re.GetString() ?? "" : "";
-            if (r.TryGetProperty("is_error", out var e) && e.GetBoolean() || texto == "") throw new Exception(texto == "" ? "O Claude terminou sem resposta." : texto);
+            if (r.TryGetProperty("is_error", out var e) && e.GetBoolean() || texto == "") throw new Exception(texto == "" ? Tr("O Claude terminou sem resposta.", "Claude finished without an answer.") : texto);
             return (texto, modelo);
         }
-        throw new Exception(erro == "" ? "O Claude terminou sem resposta." : erro[^Math.Min(erro.Length, 600)..]);
+        throw new Exception(erro == "" ? Tr("O Claude terminou sem resposta.", "Claude finished without an answer.") : erro[^Math.Min(erro.Length, 600)..]);
     }
 
     // O texto do usuário entra só por stdin, nunca na linha de comando. As duas CLIs rodam sem ferramentas de escrita, em pasta vazia.
@@ -189,7 +248,7 @@ class Janela : Form
             "codex" => $"exec {modelo}-c model_reasoning_effort={esforco} --skip-git-repo-check --ephemeral --ignore-user-config --ignore-rules --disable shell_tool -s read-only --color never -",
             _ => throw new ArgumentException("Motor desconhecido.")
         };
-        var exe = Achar(motor) ?? throw new Exception($"O programa \"{motor}\" não foi encontrado neste computador.");
+        var exe = Achar(motor) ?? throw new Exception(Tr($"O programa \"{motor}\" não foi encontrado neste computador.", $"The program \"{motor}\" was not found on this computer."));
         var cmd = exe.EndsWith(".cmd");
         var pasta = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "Monolito-vazio")).FullName;
         var utf8 = new UTF8Encoding(false);
@@ -210,7 +269,7 @@ class Janela : Form
             if (motor == "claude") return LerClaude(s, (await erro).Trim());
             if (p.ExitCode == 0 && s != "") return (s, "");
             var msg = (s + "\n" + (await erro)).Trim();
-            throw new Exception(msg == "" ? $"{motor} terminou sem resposta (código {p.ExitCode})." : msg[^Math.Min(msg.Length, 600)..]);
+            throw new Exception(msg == "" ? Tr($"{motor} terminou sem resposta (código {p.ExitCode}).", $"{motor} finished without an answer (code {p.ExitCode}).") : msg[^Math.Min(msg.Length, 600)..]);
         }
         finally { try { if (!p.HasExited) p.Kill(true); } catch (InvalidOperationException) { } }
     }

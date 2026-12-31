@@ -26,7 +26,7 @@ static class Atualizador
     /// <summary>Baixa, confere e coloca a versão nova no lugar desta. Se algo falhar, o .exe atual continua valendo.</summary>
     public static async Task Instalar(Action<int> progresso)
     {
-        if (versao == null) throw new InvalidOperationException("Nenhuma versão nova encontrada.");
+        if (versao == null) throw new InvalidOperationException(Janela.Tr("Nenhuma versão nova encontrada.", "No new version found."));
         var esperado = sha256;
         try
         {
@@ -50,7 +50,7 @@ static class Atualizador
             }
             await using (var f = File.OpenRead(novo))
                 if (!Convert.ToHexString(await SHA256.HashDataAsync(f)).Equals(esperado, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("O arquivo baixado chegou incompleto ou alterado.");
+                    throw new InvalidDataException(Janela.Tr("O arquivo baixado chegou incompleto ou alterado.", "The downloaded file arrived incomplete or altered."));
             // O Windows não deixa apagar um .exe aberto, mas deixa renomear.
             File.Move(exe, antigo, true);
             try { File.Move(novo, exe); } catch { File.Move(antigo, exe); throw; }
@@ -60,9 +60,9 @@ static class Atualizador
 
     public static string Explicar(Exception e) => e switch
     {
-        OperationCanceledException => "O download parou de responder.",
-        HttpRequestException or HttpIOException => "A conexão com o GitHub falhou.",
-        UnauthorizedAccessException => "O Windows não deixou gravar na pasta do Monolito.",
+        OperationCanceledException => Janela.Tr("O download parou de responder.", "The download stopped responding."),
+        HttpRequestException or HttpIOException => Janela.Tr("A conexão com o GitHub falhou.", "The connection to GitHub failed."),
+        UnauthorizedAccessException => Janela.Tr("O Windows não deixou gravar na pasta do Monolito.", "Windows didn't allow writing to the Monolito folder."),
         _ => e.Message
     };
 

@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const ALTURA = 6.6;
-const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const parado = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.animar === 'nao';
 
 export async function criarCena(canvas, { escolher, passar }) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });

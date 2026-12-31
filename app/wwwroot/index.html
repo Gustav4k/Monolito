@@ -9,10 +9,18 @@
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
 </head>
 <body>
+<nav id="titulo" aria-label="Janela">
+  <button id="abrir-historico">Histórico</button>
+  <button id="abrir-configuracoes">Configurações</button>
+  <div id="janela">
+    <button data-acao="minimizar" aria-label="Minimizar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg></button>
+    <button data-acao="maximizar" aria-label="Maximizar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5h9v9h-9z"/></svg></button>
+    <button data-acao="fechar" aria-label="Fechar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m1.5 1.5 9 9m0-9-9 9"/></svg></button>
+  </div>
+</nav>
 <section class="painel" id="entrada" aria-label="Peças do prompt">
   <header>
     <h1 aria-label="Monolito"></h1>
-    <button id="abrir-historico" class="texto">Histórico</button>
     <p><span id="versao"></span> <button id="atualizar" class="texto" aria-live="polite">Procurar atualizações</button></p>
   </header>
   <div class="rolagem">
@@ -75,6 +83,18 @@
     <button id="apagar-tudo" class="contorno">Apagar tudo</button>
   </footer>
 </dialog>
+<dialog id="configuracoes" aria-labelledby="titulo-configuracoes">
+  <header><h2 id="titulo-configuracoes">Configurações</h2><button id="fechar-configuracoes" class="texto">Fechar</button></header>
+  <fieldset><legend>Idioma do app</legend><div class="opcoes" data-ajuste="lingua"></div></fieldset>
+  <fieldset><legend>Tamanho da interface</legend><div class="opcoes" data-ajuste="zoom"></div></fieldset>
+  <fieldset><legend>Animações</legend><div class="opcoes" data-ajuste="animar"></div></fieldset>
+  <fieldset><legend>Janela sempre por cima</legend><div class="opcoes" data-ajuste="topo"></div></fieldset>
+  <fieldset><legend>Avisar de versão nova</legend><div class="opcoes" data-ajuste="atualizar"></div></fieldset>
+  <footer>
+    <div><p>IAs neste computador</p><p id="ias"></p></div>
+    <button id="restaurar" class="contorno">Restaurar padrões</button>
+  </footer>
+</dialog>
 <dialog id="atualizacao" aria-labelledby="titulo-atualizacao">
   <p>Versão nova do Monolito</p>
   <h2 id="titulo-atualizacao"></h2>
@@ -88,6 +108,7 @@
     <button id="instalar" class="cheio">Instalar agora</button>
   </footer>
 </dialog>
+<script type="module">import { iniciarPagina } from './idioma.js'; iniciarPagina();</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
