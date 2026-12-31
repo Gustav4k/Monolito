@@ -1,5 +1,23 @@
 [
   {
+    "versao": "1.0.11",
+    "data": "2026-12-30",
+    "novidades": [
+      "O Monolito agora também fala inglês.",
+      "Configurações: idioma do app, tamanho da interface, animações, janela sempre por cima e aviso de versão nova.",
+      "A barra do topo agora faz parte do visual do app, sem a barra branca do Windows."
+    ],
+    "correcoes": [],
+    "en": {
+      "novidades": [
+        "Monolito now speaks English too.",
+        "Settings: app language, interface size, animations, keep window on top and new version alerts.",
+        "The top bar is now part of the app’s look, without the white Windows title bar."
+      ],
+      "correcoes": []
+    }
+  },
+  {
     "versao": "1.0.10",
     "data": "2026-12-29",
     "novidades": [

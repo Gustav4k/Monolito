@@ -2,6 +2,14 @@
 
 Gerado por `publicar.mjs` a partir de `novidades.json`. As versões anteriores à 1.0.8 não foram publicadas no GitHub.
 
+## 1.0.11 (30/12/2026)
+
+### Novidades
+
+- O Monolito agora também fala inglês.
+- Configurações: idioma do app, tamanho da interface, animações, janela sempre por cima e aviso de versão nova.
+- A barra do topo agora faz parte do visual do app, sem a barra branca do Windows.
+
 ## 1.0.10 (29/12/2026)
 
 ### Novidades
