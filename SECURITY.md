@@ -8,7 +8,7 @@ Só a versão mais recente recebe correções.
 
 ## O que o app faz
 
-- **Textos:** ficam no seu computador e só são enviados quando você clica em Separar em peças ou Forjar prompt. O [README](README.md#seus-dados) explica o que vai para cada IA.
+- **Textos:** ficam no seu computador e só são enviados quando você clica em Separar em peças ou Forjar prompt. O [README](README.pt-BR.md#seus-dados) explica o que vai para cada IA.
 - **Codex e Claude Code:** o Monolito chama o programa que você já tem instalado. Seu texto entra pela entrada padrão, nunca pela linha de comando. O Claude Code roda sem ferramentas, e o Codex roda sem terminal e em modo só leitura. O Monolito não lê nem guarda suas senhas ou tokens.
 - **Interface:** só carrega arquivos de dentro do próprio programa. Links abrem no seu navegador.
 - **Atualização:** o app baixa a versão nova deste repositório por HTTPS e confere o SHA-256 antes de trocar o arquivo. Nada é instalado sem você clicar em Instalar agora.
